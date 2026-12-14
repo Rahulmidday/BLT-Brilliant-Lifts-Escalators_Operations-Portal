@@ -1,1 +1,2421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BLT Brilliant Lifts & Escalators Pvt. Ltd. — Operations Portal</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f5f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f6;
+      --bg-input: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
 
+      /* Team Accent Colors */
+      --accent-installation: #1F4E78;
+      --accent-installation-soft: rgba(31, 78, 120, 0.12);
+      --accent-commissioning: #1B5E63;
+      --accent-commissioning-soft: rgba(27, 94, 99, 0.12);
+      --accent-service: #374151;
+      --accent-service-soft: rgba(55, 65, 81, 0.12);
+
+      /* Active Team Dynamic Accent (updated via JS) */
+      --team-accent: #1F4E78;
+      --team-accent-soft: rgba(31, 78, 120, 0.12);
+
+      /* Traffic-Light Status Colors */
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --green-border: #bbf7d0;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --red-border: #fecaca;
+      --gray-bg: #f1f5f9;
+      --gray-text: #475569;
+      --gray-border: #e2e8f0;
+
+      /* Shadows & Radii */
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1e293b;
+      --bg-input: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #243249;
+      --border-strong: #334155;
+
+      --accent-installation: #3b82c4;
+      --accent-installation-soft: rgba(59, 130, 196, 0.2);
+      --accent-commissioning: #2c969e;
+      --accent-commissioning-soft: rgba(44, 150, 158, 0.2);
+      --accent-service: #94a3b8;
+      --accent-service-soft: rgba(148, 163, 184, 0.18);
+
+      --green-bg: rgba(22, 163, 74, 0.18);
+      --green-text: #86efac;
+      --green-border: rgba(34, 197, 94, 0.35);
+      --amber-bg: rgba(217, 119, 6, 0.2);
+      --amber-text: #fcd34d;
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --red-bg: rgba(220, 38, 38, 0.2);
+      --red-text: #fca5a5;
+      --red-border: rgba(239, 68, 68, 0.35);
+      --gray-bg: rgba(148, 163, 184, 0.15);
+      --gray-text: #cbd5e1;
+      --gray-border: rgba(148, 163, 184, 0.25);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       HEADER & TOP NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--team-accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .sync-badge.linked {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .sync-badge.linked .sync-dot {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 36px;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-label-desktop {
+      display: none;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+      gap: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .desktop-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 3px solid transparent;
+    }
+
+    .desktop-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .desktop-tab.active {
+      color: var(--team-accent);
+      border-bottom-color: var(--team-accent);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .desktop-tab.active .tab-badge {
+      background: var(--team-accent-soft);
+      color: var(--team-accent);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================== */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    /* Team Banner */
+    .team-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--team-accent);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-banner-info h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-leader-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .team-leader-tag strong {
+      color: var(--text-primary);
+    }
+
+    .copy-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--team-accent-soft);
+      color: var(--team-accent);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 38px;
+    }
+
+    .copy-link-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-card.kpi-green .kpi-value { color: var(--green-text); }
+    .kpi-card.kpi-amber .kpi-value { color: var(--amber-text); }
+    .kpi-card.kpi-red .kpi-value { color: var(--red-text); }
+    .kpi-card.kpi-accent .kpi-value { color: var(--team-accent); }
+
+    /* Toolbar: Search, Filters & Add Button */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 12px 11px 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--team-accent);
+      box-shadow: 0 0 0 3px var(--team-accent-soft);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--team-accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--team-accent);
+      color: #ffffff;
+      border-color: var(--team-accent);
+    }
+
+    /* ==========================================================================
+       RECORD CARDS GRID
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .record-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .record-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .job-id-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--team-accent-soft);
+      color: var(--team-accent);
+      letter-spacing: 0.3px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--team-accent);
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.complete {
+      background: #16a34a;
+    }
+
+    /* Status Badges & Milestone Pills */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .pill-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .pill-gray {
+      background: var(--gray-bg);
+      color: var(--gray-text);
+      border-color: var(--gray-border);
+    }
+
+    .milestones-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .milestone-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .milestone-chip span.m-label {
+      opacity: 0.8;
+      font-weight: 500;
+    }
+
+    .card-remarks {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .footer-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 36px;
+    }
+
+    .edit-btn:hover {
+      border-color: var(--team-accent);
+      color: var(--team-accent);
+      background: var(--team-accent-soft);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    /* ==========================================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .mobile-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mobile-tab.active {
+      color: var(--team-accent);
+      background: var(--team-accent-soft);
+    }
+
+    /* ==========================================================================
+       MODALS (ADD/EDIT & GOOGLE DRIVE SETTINGS)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      background: var(--bg-surface);
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 15px;
+      outline: none;
+      min-height: 44px;
+    }
+
+    .form-control:focus {
+      border-color: var(--team-accent);
+      box-shadow: 0 0 0 3px var(--team-accent-soft);
+    }
+
+    textarea.form-control {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--team-accent);
+      padding-top: 6px;
+      border-top: 1px solid var(--border-color);
+      grid-column: 1 / -1;
+    }
+
+    .modal-footer {
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+
+    .secondary-btn {
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .danger-btn {
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-text);
+      font-size: 14px;
+      font-weight: 600;
+      margin-right: auto;
+    }
+
+    .danger-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .info-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 420px;
+      animation: slideDown 0.25s ease;
+    }
+
+    .toast.success { background: #166534; }
+    .toast.error { background: #991b1b; }
+
+    @keyframes slideDown {
+      from { transform: translateY(-16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 20px 16px 30px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .kpi-grid.five-cols {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        border-radius: var(--radius-lg);
+        max-height: 88vh;
+      }
+      .modal-footer {
+        padding: 14px 20px;
+      }
+      .btn-label-desktop {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav {
+        display: flex;
+      }
+      .mobile-bottom-nav {
+        display: none;
+      }
+      .main-container {
+        padding: 20px 16px 40px;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .toolbar-top {
+        min-width: 340px;
+      }
+      .toast-container {
+        left: auto;
+        align-items: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER & DESKTOP NAVIGATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">BLT</div>
+        <div class="brand-text">
+          <div class="brand-title">BLT Brilliant Lifts &amp; Escalators Pvt. Ltd.</div>
+          <div class="brand-subtitle">Field Operations &amp; Team Portal</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="syncBadge" class="sync-badge" title="Database connection status">
+          <span class="sync-dot"></span>
+          <span id="syncBadgeText">Local Demo Mode</span>
+        </div>
+
+        <button id="syncBtn" class="icon-btn" title="Refresh from Google Sheets" aria-label="Refresh Data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span class="btn-label-desktop">Refresh</span>
+        </button>
+
+        <button id="driveSettingsBtn" class="icon-btn" title="Sync Settings" aria-label="Sync Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 19h20L12 2z"/>
+            <path d="M7.5 19L15 6"/>
+            <path d="M16.5 19L9 6"/>
+          </svg>
+          <span class="btn-label-desktop">Sync Settings</span>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="desktop-nav" aria-label="Team Portals">
+      <button class="desktop-tab" data-team="installation">
+        <span>Team 1: Installation</span>
+        <span class="tab-badge" id="desktopCount-installation">0</span>
+      </button>
+      <button class="desktop-tab" data-team="commissioning">
+        <span>Team 2: Commissioning</span>
+        <span class="tab-badge" id="desktopCount-commissioning">0</span>
+      </button>
+      <button class="desktop-tab" data-team="service">
+        <span>Team 3: Service &amp; AMC</span>
+        <span class="tab-badge" id="desktopCount-service">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       MAIN PORTAL CONTENT
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- Team Header Banner -->
+    <section class="team-banner">
+      <div class="team-banner-info">
+        <h1 id="teamTitle">Installation Team</h1>
+        <div class="team-leader-tag">
+          <span>Team Leader:</span>
+          <strong id="teamLeaderName">Shirsendu Baine</strong>
+        </div>
+      </div>
+      <button id="copyTeamLinkBtn" class="copy-link-btn" title="Copy direct link for this team">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span>Copy Team Link</span>
+      </button>
+    </section>
+
+    <!-- KPI Summary Strip -->
+    <section id="kpiGrid" class="kpi-grid" aria-label="Team Summary"></section>
+
+    <!-- Search, Filter Pills & Add Button -->
+    <section class="toolbar">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Search Job ID, Client, Location, Member..." />
+        </div>
+        <button id="addNewBtn" class="primary-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Add New Entry</span>
+        </button>
+      </div>
+      <div id="filterPills" class="filter-pills" role="tablist" aria-label="Status Filter"></div>
+    </section>
+
+    <!-- Cards Container -->
+    <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
+
+    <footer class="app-footer">
+      BLT Brilliant Lifts &amp; Escalators Pvt. Ltd. &bull; Operations Portal &bull; Build by Rahul
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       MOBILE FIXED BOTTOM TAB BAR
+       ======================================================================== -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Team Navigation">
+    <button class="mobile-tab" data-team="installation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+      <span>Installation</span>
+    </button>
+    <button class="mobile-tab" data-team="commissioning">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      <span>Commissioning</span>
+    </button>
+    <button class="mobile-tab" data-team="service">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>Service &amp; AMC</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       ADD / EDIT RECORD MODAL
+       ======================================================================== -->
+  <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="entryModalTitle">Add New Entry</h2>
+        <button class="modal-close" id="closeEntryModal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="entryForm" class="modal-body"></form>
+      <div class="modal-footer">
+        <button type="button" class="danger-btn" id="deleteEntryBtn" style="display:none;">Delete</button>
+        <button type="button" class="secondary-btn" id="cancelEntryBtn">Cancel</button>
+        <button type="submit" form="entryForm" class="primary-btn" id="saveEntryBtn">Save Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       GOOGLE DRIVE / APPS SCRIPT CONNECTION MODAL
+       ======================================================================== -->
+  <div id="driveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="driveModalTitle">Sync Settings (Google Sheets)</h2>
+        <button class="modal-close" id="closeDriveModal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>Admin Sync Configuration:</strong><br/>
+          If <code>DEFAULT_APPS_SCRIPT_URL</code> is pre-configured in the HTML file, all team members connect automatically. You can override or test a different Google Apps Script Web App URL (ending in <code>/exec</code>) below.
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scriptUrlInput">Google Apps Script Web App URL</label>
+          <input id="scriptUrlInput" class="form-control" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="primary-btn" id="saveDriveUrlBtn">Save &amp; Sync Now</button>
+          <button type="button" class="secondary-btn" id="clearDriveUrlBtn">Reset to Default / Local</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       GITHUB PAGES / ADMIN CONFIGURATION (PASTE YOUR /exec URL ONCE BELOW)
+       ======================================================================== */
+    const DEFAULT_APPS_SCRIPT_URL = ""; // <-- PASTE YOUR GOOGLE APPS SCRIPT /exec URL HERE ONCE
+
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. CONFIGURATION & CONSTANTS
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY_DATA = "blt_ops_portal_data_v2";
+      const STORAGE_KEY_URL = "blt_ops_script_url_v2";
+      const STORAGE_KEY_THEME = "blt_ops_theme_v1";
+
+      const TEAMS = {
+        installation: {
+          key: "installation",
+          sheetName: "1_Installation_Team",
+          idField: "Job / Lift ID",
+          title: "Team 1: Installation",
+          leader: "Shirsendu Baine",
+          accentVar: "--accent-installation",
+          accentSoftVar: "--accent-installation-soft",
+          filters: ["All", "Completed", "In Progress", "Not Started"],
+          defaultMembers: [
+            "Shirsendu Baine",
+            "Installation Member 1",
+            "Installation Member 2",
+            "Installation Member 3",
+            "Installation Member 4",
+            "Installation Member 5"
+          ]
+        },
+        commissioning: {
+          key: "commissioning",
+          sheetName: "2_Commissioning_Team",
+          idField: "Job / Lift ID",
+          title: "Team 2: Commissioning",
+          leader: "Rohit Majumder",
+          accentVar: "--accent-commissioning",
+          accentSoftVar: "--accent-commissioning-soft",
+          filters: ["All", "Handed Over", "In Progress", "Not Started"],
+          defaultMembers: [
+            "Rohit Majumder",
+            "Commissioning Member 1",
+            "Commissioning Member 2",
+            "Commissioning Member 3",
+            "Commissioning Member 4",
+            "Commissioning Member 5"
+          ]
+        },
+        service: {
+          key: "service",
+          sheetName: "3_Service_AMC_Team",
+          idField: "Lift / AMC ID",
+          title: "Team 3: Service & AMC",
+          leader: "Kajol Sona",
+          accentVar: "--accent-service",
+          accentSoftVar: "--accent-service-soft",
+          filters: ["All", "URGENT", "Follow-Up", "Normal"],
+          defaultMembers: [
+            "Kajol Sona",
+            "Service Member 1",
+            "Service Member 2",
+            "Service Member 3",
+            "Service Member 4",
+            "Service Member 5"
+          ]
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         2. SAMPLE DATA (EXACT GOOGLE SHEETS COLUMN HEADERS)
+         ---------------------------------------------------------------------- */
+      const SAMPLE_DATA = {
+        installation: [
+          {
+            "Job / Lift ID": "BLT-INS-101",
+            "Client / Site Name": "Greenview Residency",
+            "Site Location": "Salt Lake Sector V, Kolkata",
+            "Assigned Member": "Shirsendu Baine",
+            "1. New Order Confirmation": "Done",
+            "2. Site Measurement & GAD": "Done",
+            "3. Work Start Confirmation": "Done",
+            "4. Scaffolding": "Done",
+            "5. Mechanical Kit Unloading": "Done",
+            "6. Electricity Supply Check": "3-Phase OK",
+            "7. Electrical Kit Unloading": "Done",
+            "Target Completion Date": "2026-12-20",
+            "Remarks / Site Issues": "All 7 installation milestones completed. Ready for Commissioning handover."
+          },
+          {
+            "Job / Lift ID": "BLT-INS-102",
+            "Client / Site Name": "Sunrise Heights Tower B",
+            "Site Location": "New Town Action Area II",
+            "Assigned Member": "Installation Member 1",
+            "1. New Order Confirmation": "Done",
+            "2. Site Measurement & GAD": "Done",
+            "3. Work Start Confirmation": "Done",
+            "4. Scaffolding": "In Progress",
+            "5. Mechanical Kit Unloading": "Scheduled",
+            "6. Electricity Supply Check": "Pending",
+            "7. Electrical Kit Unloading": "Pending",
+            "Target Completion Date": "2027-01-10",
+            "Remarks / Site Issues": "3-phase meter connection awaited from builder."
+          },
+          {
+            "Job / Lift ID": "BLT-INS-103",
+            "Client / Site Name": "Apex Commercial Plaza",
+            "Site Location": "Howrah Maidan",
+            "Assigned Member": "Installation Member 2",
+            "1. New Order Confirmation": "Pending",
+            "2. Site Measurement & GAD": "Pending",
+            "3. Work Start Confirmation": "Hold",
+            "4. Scaffolding": "Pending",
+            "5. Mechanical Kit Unloading": "Pending",
+            "6. Electricity Supply Check": "Not Available",
+            "7. Electrical Kit Unloading": "Pending",
+            "Target Completion Date": "2027-02-05",
+            "Remarks / Site Issues": "Awaiting final signed GAD and advance confirmation."
+          }
+        ],
+        commissioning: [
+          {
+            "Job / Lift ID": "BLT-COM-201",
+            "Client / Site Name": "Heritage Arcade",
+            "Site Location": "Park Street, Kolkata",
+            "Assigned Member": "Rohit Majumder",
+            "1. Electrical Material Received": "Yes - Complete",
+            "2. Mechanical Kit Requirement (If Any)": "None Required",
+            "3. Slow Speed / High Speed": "High Speed Done",
+            "4. Hand Over": "Handed Over",
+            "Handover Date": "2026-12-05",
+            "Remarks / Pending Punch Points": "Smooth ride quality verified. Handover certificate signed by client."
+          },
+          {
+            "Job / Lift ID": "BLT-COM-202",
+            "Client / Site Name": "Lotus Enclave",
+            "Site Location": "Rajarhat Main Road",
+            "Assigned Member": "Commissioning Member 1",
+            "1. Electrical Material Received": "Yes - Complete",
+            "2. Mechanical Kit Requirement (If Any)": "Received",
+            "3. Slow Speed / High Speed": "Slow Speed Done",
+            "4. Hand Over": "Scheduled",
+            "Handover Date": "2026-12-18",
+            "Remarks / Pending Punch Points": "High speed trial scheduled for tomorrow morning."
+          },
+          {
+            "Job / Lift ID": "BLT-COM-203",
+            "Client / Site Name": "Metro Medicity Hospital",
+            "Site Location": "EM Bypass, Kolkata",
+            "Assigned Member": "Commissioning Member 2",
+            "1. Electrical Material Received": "Partial",
+            "2. Mechanical Kit Requirement (If Any)": "Requested",
+            "3. Slow Speed / High Speed": "Pending",
+            "4. Hand Over": "Pending",
+            "Handover Date": "2027-01-04",
+            "Remarks / Pending Punch Points": "Waiting for stretcher car door sensor and extra bracket."
+          }
+        ],
+        service: [
+          {
+            "Lift / AMC ID": "BLT-AMC-301",
+            "Client / Building Name": "Silver Oak Apartments",
+            "Location": "Ballygunge, Kolkata",
+            "Assigned Technician": "Kajol Sona",
+            "1. Service Status": "Completed",
+            "Last Service Date": "2026-12-02",
+            "2. Breakdown Attend": "No Issue",
+            "3. AMC Amount (INR)": 48000,
+            "AMC Collection": "Paid",
+            "AMC Expiry Date": "2027-11-30",
+            "4. License Renewal": "Valid",
+            "License Expiry Date": "2027-10-15",
+            "Remarks / Action Taken": "Routine monthly lubrication & safety gear check completed."
+          },
+          {
+            "Lift / AMC ID": "BLT-AMC-302",
+            "Client / Building Name": "Royal Orchid Mall",
+            "Location": "Howrah Shibpur",
+            "Assigned Technician": "Service Member 1",
+            "1. Service Status": "Overdue",
+            "Last Service Date": "2026-10-18",
+            "2. Breakdown Attend": "Open",
+            "3. AMC Amount (INR)": 75000,
+            "AMC Collection": "Overdue",
+            "AMC Expiry Date": "2026-12-31",
+            "4. License Renewal": "Expired",
+            "License Expiry Date": "2026-11-20",
+            "Remarks / Action Taken": "Lift #2 door drive fault reported. Technician dispatched immediately."
+          },
+          {
+            "Lift / AMC ID": "BLT-AMC-303",
+            "Client / Building Name": "Kalyani Towers",
+            "Location": "Behala, Kolkata",
+            "Assigned Technician": "Service Member 2",
+            "1. Service Status": "Due",
+            "Last Service Date": "2026-11-10",
+            "2. Breakdown Attend": "In Progress",
+            "3. AMC Amount (INR)": 36000,
+            "AMC Collection": "Pending",
+            "AMC Expiry Date": "2027-01-15",
+            "4. License Renewal": "Due Soon",
+            "License Expiry Date": "2027-01-20",
+            "Remarks / Action Taken": "Intercom battery replaced; awaiting AMC renewal cheque."
+          }
+        ],
+        members: {
+          installation: [...TEAMS.installation.defaultMembers],
+          commissioning: [...TEAMS.commissioning.defaultMembers],
+          service: [...TEAMS.service.defaultMembers]
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         3. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      function getEffectiveScriptUrl() {
+        const override = localStorage.getItem(STORAGE_KEY_URL);
+        if (override && override.trim() !== "") return override.trim();
+        return (DEFAULT_APPS_SCRIPT_URL || "").trim();
+      }
+
+      let state = {
+        activeTeam: "installation",
+        filter: "All",
+        search: "",
+        editingIndex: null,
+        confirmDelete: false,
+        scriptUrl: getEffectiveScriptUrl(),
+        data: loadLocalData()
+      };
+
+      function loadLocalData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_DATA);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              installation: Array.isArray(parsed.installation) ? parsed.installation : SAMPLE_DATA.installation,
+              commissioning: Array.isArray(parsed.commissioning) ? parsed.commissioning : SAMPLE_DATA.commissioning,
+              service: Array.isArray(parsed.service) ? parsed.service : SAMPLE_DATA.service,
+              members: parsed.members || SAMPLE_DATA.members
+            };
+          }
+        } catch (err) {
+          console.warn("Could not parse local data, using defaults.", err);
+        }
+        return JSON.parse(JSON.stringify(SAMPLE_DATA));
+      }
+
+      function saveLocalData() {
+        try {
+          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state.data));
+        } catch (err) {
+          console.warn("Failed to save to localStorage:", err);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. AUTO-CALCULATION HELPERS (PROGRESS, STATUS & PRIORITY)
+         ---------------------------------------------------------------------- */
+      function calcInstallationMetrics(r) {
+        let score = 0;
+        if (r["1. New Order Confirmation"] === "Done") score += 1;
+        if (r["2. Site Measurement & GAD"] === "Done") score += 1;
+        else if (r["2. Site Measurement & GAD"] === "In Progress") score += 0.5;
+        if (r["3. Work Start Confirmation"] === "Done") score += 1;
+        if (r["4. Scaffolding"] === "Done" || r["4. Scaffolding"] === "N/A") score += 1;
+        else if (r["4. Scaffolding"] === "In Progress") score += 0.5;
+        if (r["5. Mechanical Kit Unloading"] === "Done") score += 1;
+        else if (r["5. Mechanical Kit Unloading"] === "Scheduled") score += 0.5;
+        if (r["6. Electricity Supply Check"] === "3-Phase OK" || r["6. Electricity Supply Check"] === "Single Phase OK") score += 1;
+        if (r["7. Electrical Kit Unloading"] === "Done") score += 1;
+        else if (r["7. Electrical Kit Unloading"] === "Scheduled") score += 0.5;
+
+        const progress = Math.round((score / 7) * 100);
+        let status = "Not Started";
+        if (progress === 100) status = "Completed";
+        else if (progress > 0) status = "In Progress";
+
+        return { progress, status };
+      }
+
+      function calcCommissioningMetrics(r) {
+        let score = 0;
+        if (r["1. Electrical Material Received"] === "Yes - Complete") score += 1;
+        else if (r["1. Electrical Material Received"] === "Partial") score += 0.5;
+
+        if (r["2. Mechanical Kit Requirement (If Any)"] === "None Required" || r["2. Mechanical Kit Requirement (If Any)"] === "Received") score += 1;
+        else if (r["2. Mechanical Kit Requirement (If Any)"] === "Requested") score += 0.5;
+
+        if (r["3. Slow Speed / High Speed"] === "High Speed Done") score += 1;
+        else if (r["3. Slow Speed / High Speed"] === "Slow Speed Done") score += 0.5;
+
+        if (r["4. Hand Over"] === "Handed Over") score += 1;
+        else if (r["4. Hand Over"] === "Scheduled") score += 0.5;
+
+        const progress = Math.round((score / 4) * 100);
+        let status = "Not Started";
+        if (r["4. Hand Over"] === "Handed Over" || progress === 100) status = "Handed Over";
+        else if (progress > 0) status = "In Progress";
+
+        return { progress, status };
+      }
+
+      function calcServicePriority(r) {
+        const isUrgent =
+          r["2. Breakdown Attend"] === "Open" ||
+          r["1. Service Status"] === "Overdue" ||
+          r["AMC Collection"] === "Overdue" ||
+          r["4. License Renewal"] === "Expired";
+
+        if (isUrgent) return "URGENT";
+
+        const isFollowUp =
+          r["2. Breakdown Attend"] === "In Progress" ||
+          r["1. Service Status"] === "Due" ||
+          r["AMC Collection"] === "Pending" ||
+          r["AMC Collection"] === "Partial" ||
+          r["4. License Renewal"] === "Due Soon" ||
+          r["4. License Renewal"] === "Applied";
+
+        if (isFollowUp) return "Follow-Up";
+        return "Normal";
+      }
+
+      function parseAmount(val) {
+        if (typeof val === "number") return val;
+        const cleaned = String(val || "").replace(/[^0-9.-]/g, "");
+        return Number(cleaned) || 0;
+      }
+
+      function getTrafficClass(val) {
+        const greenValues = [
+          "Done", "3-Phase OK", "Single Phase OK", "N/A",
+          "Yes - Complete", "None Required", "Received", "High Speed Done", "Handed Over",
+          "Completed", "No Issue", "Resolved", "Paid", "Valid", "Normal"
+        ];
+        const redValues = [
+          "Hold", "Not Available", "Overdue", "Open", "Expired", "URGENT"
+        ];
+        if (greenValues.includes(val)) return "pill-green";
+        if (redValues.includes(val)) return "pill-red";
+        return "pill-amber";
+      }
+
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        return "₹" + n.toLocaleString("en-IN");
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TOAST NOTIFICATIONS
+         ---------------------------------------------------------------------- */
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast " + type;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-10px)";
+          toast.style.transition = "0.2s ease";
+          setTimeout(() => toast.remove(), 220);
+        }, 3000);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. THEME & URL SYNC
+         ---------------------------------------------------------------------- */
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = saved || (prefersDark ? "dark" : "light");
+        applyTheme(theme);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(STORAGE_KEY_THEME, theme);
+        const icon = document.getElementById("themeIcon");
+        if (theme === "dark") {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+        applyTeamAccent();
+      }
+
+      function applyTeamAccent() {
+        const team = TEAMS[state.activeTeam];
+        const styles = getComputedStyle(document.documentElement);
+        document.documentElement.style.setProperty("--team-accent", styles.getPropertyValue(team.accentVar));
+        document.documentElement.style.setProperty("--team-accent-soft", styles.getPropertyValue(team.accentSoftVar));
+      }
+
+      function updateSyncBadge() {
+        const badge = document.getElementById("syncBadge");
+        const text = document.getElementById("syncBadgeText");
+        if (state.scriptUrl && state.scriptUrl.trim() !== "") {
+          badge.classList.add("linked");
+          text.textContent = "Connected to Google Sheets";
+        } else {
+          badge.classList.remove("linked");
+          text.textContent = "Local Demo Mode";
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. RENDERING UI (KPIs, FILTERS, CARDS)
+         ---------------------------------------------------------------------- */
+      function setActiveTeam(teamKey, pushUrl = true) {
+        if (!TEAMS[teamKey]) teamKey = "installation";
+        state.activeTeam = teamKey;
+        state.filter = "All";
+        state.search = "";
+        document.getElementById("searchInput").value = "";
+
+        applyTeamAccent();
+
+        // Update nav active states
+        document.querySelectorAll(".desktop-tab, .mobile-tab").forEach((el) => {
+          el.classList.toggle("active", el.dataset.team === teamKey);
+        });
+
+        // Update URL query param cleanly
+        if (pushUrl && window.history && window.history.replaceState) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("team", teamKey);
+            window.history.replaceState({}, "", url.toString());
+          } catch (e) { /* ignore in sandboxed iframes */ }
+        }
+
+        renderAll();
+      }
+
+      function renderAll() {
+        const team = TEAMS[state.activeTeam];
+        document.getElementById("teamTitle").textContent = team.title;
+        document.getElementById("teamLeaderName").textContent = team.leader;
+
+        // Update desktop tab counts
+        document.getElementById("desktopCount-installation").textContent = state.data.installation.length;
+        document.getElementById("desktopCount-commissioning").textContent = state.data.commissioning.length;
+        document.getElementById("desktopCount-service").textContent = state.data.service.length;
+
+        renderKPIs();
+        renderFilterPills();
+        renderCards();
+      }
+
+      function renderKPIs() {
+        const grid = document.getElementById("kpiGrid");
+        const records = state.data[state.activeTeam] || [];
+        let html = "";
+
+        if (state.activeTeam === "installation") {
+          grid.classList.remove("five-cols");
+          let completed = 0, inProgress = 0, notStarted = 0;
+          records.forEach((r) => {
+            const m = calcInstallationMetrics(r);
+            if (m.status === "Completed") completed++;
+            else if (m.status === "In Progress") inProgress++;
+            else notStarted++;
+          });
+          html = `
+            <div class="kpi-card kpi-accent"><span class="kpi-label">Total Sites</span><span class="kpi-value">${records.length}</span></div>
+            <div class="kpi-card kpi-green"><span class="kpi-label">Completed</span><span class="kpi-value">${completed}</span></div>
+            <div class="kpi-card kpi-amber"><span class="kpi-label">In Progress</span><span class="kpi-value">${inProgress}</span></div>
+            <div class="kpi-card kpi-red"><span class="kpi-label">Not Started</span><span class="kpi-value">${notStarted}</span></div>
+          `;
+        } else if (state.activeTeam === "commissioning") {
+          grid.classList.remove("five-cols");
+          let handedOver = 0, inProgress = 0, notStarted = 0;
+          records.forEach((r) => {
+            const m = calcCommissioningMetrics(r);
+            if (m.status === "Handed Over") handedOver++;
+            else if (m.status === "In Progress") inProgress++;
+            else notStarted++;
+          });
+          html = `
+            <div class="kpi-card kpi-accent"><span class="kpi-label">Total Sites</span><span class="kpi-value">${records.length}</span></div>
+            <div class="kpi-card kpi-green"><span class="kpi-label">Handed Over</span><span class="kpi-value">${handedOver}</span></div>
+            <div class="kpi-card kpi-amber"><span class="kpi-label">In Progress</span><span class="kpi-value">${inProgress}</span></div>
+            <div class="kpi-card kpi-red"><span class="kpi-label">Pending</span><span class="kpi-value">${notStarted}</span></div>
+          `;
+        } else {
+          grid.classList.add("five-cols");
+          let urgent = 0, followUp = 0, normal = 0, totalAmc = 0;
+          records.forEach((r) => {
+            const p = calcServicePriority(r);
+            if (p === "URGENT") urgent++;
+            else if (p === "Follow-Up") followUp++;
+            else normal++;
+            totalAmc += parseAmount(r["3. AMC Amount (INR)"]);
+          });
+          html = `
+            <div class="kpi-card kpi-accent"><span class="kpi-label">Total Lifts</span><span class="kpi-value">${records.length}</span></div>
+            <div class="kpi-card kpi-red"><span class="kpi-label">Urgent</span><span class="kpi-value">${urgent}</span></div>
+            <div class="kpi-card kpi-amber"><span class="kpi-label">Follow-Up</span><span class="kpi-value">${followUp}</span></div>
+            <div class="kpi-card kpi-green"><span class="kpi-label">Normal</span><span class="kpi-value">${normal}</span></div>
+            <div class="kpi-card kpi-accent"><span class="kpi-label">Total AMC</span><span class="kpi-value" style="font-size:18px;">${formatINR(totalAmc)}</span></div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderFilterPills() {
+        const container = document.getElementById("filterPills");
+        const filters = TEAMS[state.activeTeam].filters;
+        container.innerHTML = filters
+          .map((f) => `<button class="filter-pill ${state.filter === f ? "active" : ""}" data-filter="${f}">${f}</button>`)
+          .join("");
+
+        container.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.filter = btn.dataset.filter;
+            renderFilterPills();
+            renderCards();
+          });
+        });
+      }
+
+      function renderCards() {
+        const grid = document.getElementById("cardsGrid");
+        const records = state.data[state.activeTeam] || [];
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = records
+          .map((rec, originalIndex) => ({ rec, originalIndex }))
+          .filter(({ rec }) => {
+            // Filter by status / priority
+            if (state.filter !== "All") {
+              if (state.activeTeam === "installation") {
+                if (calcInstallationMetrics(rec).status !== state.filter) return false;
+              } else if (state.activeTeam === "commissioning") {
+                if (calcCommissioningMetrics(rec).status !== state.filter) return false;
+              } else {
+                if (calcServicePriority(rec) !== state.filter) return false;
+              }
+            }
+            // Filter by search query
+            if (q) {
+              const hay = Object.values(rec).join(" ").toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <h3>No matching records found</h3>
+              <p>Try clearing your search filter or click "+ Add New Entry" to create a site record.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(({ rec, originalIndex }) => buildCardHTML(rec, originalIndex)).join("");
+
+        grid.querySelectorAll(".edit-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openEntryModal(Number(btn.dataset.index)));
+        });
+      }
+
+      function buildCardHTML(r, index) {
+        if (state.activeTeam === "installation") {
+          const { progress, status } = calcInstallationMetrics(r);
+          const statusClass = status === "Completed" ? "pill-green" : status === "In Progress" ? "pill-amber" : "pill-red";
+          const milestones = [
+            ["1. Order", r["1. New Order Confirmation"]],
+            ["2. GAD", r["2. Site Measurement & GAD"]],
+            ["3. Start", r["3. Work Start Confirmation"]],
+            ["4. Scaffold", r["4. Scaffolding"]],
+            ["5. Mech Kit", r["5. Mechanical Kit Unloading"]],
+            ["6. Power", r["6. Electricity Supply Check"]],
+            ["7. Elec Kit", r["7. Electrical Kit Unloading"]]
+          ];
+          return `
+            <article class="record-card">
+              <div class="card-header">
+                <div>
+                  <div class="card-id-row">
+                    <span class="job-id-badge">${escapeHtml(r["Job / Lift ID"])}</span>
+                    <span class="status-badge ${statusClass}">${status}</span>
+                  </div>
+                  <div class="card-title">${escapeHtml(r["Client / Site Name"])}</div>
+                  <div class="card-meta">
+                    <span class="meta-item">📍 ${escapeHtml(r["Site Location"] || "—")}</span>
+                    <span class="meta-item">👤 ${escapeHtml(r["Assigned Member"] || "Unassigned")}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-header">
+                  <span>Installation Progress</span>
+                  <span>${progress}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${progress === 100 ? "complete" : ""}" style="width:${progress}%"></div>
+                </div>
+              </div>
+
+              <div class="milestones-grid">
+                ${milestones.map(([lbl, val]) => `
+                  <span class="milestone-chip ${getTrafficClass(val)}">
+                    <span class="m-label">${lbl}:</span> ${escapeHtml(val || "Pending")}
+                  </span>
+                `).join("")}
+              </div>
+
+              ${r["Remarks / Site Issues"] ? `<div class="card-remarks">${escapeHtml(r["Remarks / Site Issues"])}</div>` : ""}
+
+              <div class="card-footer">
+                <span class="footer-date">Target Date: <strong>${escapeHtml(r["Target Completion Date"] || "Not set")}</strong></span>
+                <button class="edit-btn" data-index="${index}">✏️ Edit / Update</button>
+              </div>
+            </article>
+          `;
+        }
+
+        if (state.activeTeam === "commissioning") {
+          const { progress, status } = calcCommissioningMetrics(r);
+          const statusClass = status === "Handed Over" ? "pill-green" : status === "In Progress" ? "pill-amber" : "pill-red";
+          const milestones = [
+            ["1. Elec Mat", r["1. Electrical Material Received"]],
+            ["2. Mech Req", r["2. Mechanical Kit Requirement (If Any)"]],
+            ["3. Speed", r["3. Slow Speed / High Speed"]],
+            ["4. Handover", r["4. Hand Over"]]
+          ];
+          return `
+            <article class="record-card">
+              <div class="card-header">
+                <div>
+                  <div class="card-id-row">
+                    <span class="job-id-badge">${escapeHtml(r["Job / Lift ID"])}</span>
+                    <span class="status-badge ${statusClass}">${status}</span>
+                  </div>
+                  <div class="card-title">${escapeHtml(r["Client / Site Name"])}</div>
+                  <div class="card-meta">
+                    <span class="meta-item">📍 ${escapeHtml(r["Site Location"] || "—")}</span>
+                    <span class="meta-item">👤 ${escapeHtml(r["Assigned Member"] || "Unassigned")}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-header">
+                  <span>Commissioning Progress</span>
+                  <span>${progress}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${progress === 100 ? "complete" : ""}" style="width:${progress}%"></div>
+                </div>
+              </div>
+
+              <div class="milestones-grid">
+                ${milestones.map(([lbl, val]) => `
+                  <span class="milestone-chip ${getTrafficClass(val)}">
+                    <span class="m-label">${lbl}:</span> ${escapeHtml(val || "Pending")}
+                  </span>
+                `).join("")}
+              </div>
+
+              ${r["Remarks / Pending Punch Points"] ? `<div class="card-remarks">${escapeHtml(r["Remarks / Pending Punch Points"])}</div>` : ""}
+
+              <div class="card-footer">
+                <span class="footer-date">Handover Date: <strong>${escapeHtml(r["Handover Date"] || "Not set")}</strong></span>
+                <button class="edit-btn" data-index="${index}">✏️ Edit / Update</button>
+              </div>
+            </article>
+          `;
+        }
+
+        // Team 3: Service & AMC
+        const priority = calcServicePriority(r);
+        const priorityClass = getTrafficClass(priority);
+        const amcAmt = parseAmount(r["3. AMC Amount (INR)"]);
+        return `
+          <article class="record-card">
+            <div class="card-header">
+              <div>
+                <div class="card-id-row">
+                  <span class="job-id-badge">${escapeHtml(r["Lift / AMC ID"])}</span>
+                  <span class="status-badge ${priorityClass}">Priority: ${priority}</span>
+                </div>
+                <div class="card-title">${escapeHtml(r["Client / Building Name"])}</div>
+                <div class="card-meta">
+                  <span class="meta-item">📍 ${escapeHtml(r["Location"] || "—")}</span>
+                  <span class="meta-item">🔧 ${escapeHtml(r["Assigned Technician"] || "Unassigned")}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="milestones-grid">
+              <span class="milestone-chip ${getTrafficClass(r["1. Service Status"])}"><span class="m-label">1. Service:</span> ${escapeHtml(r["1. Service Status"] || "Scheduled")}</span>
+              <span class="milestone-chip ${getTrafficClass(r["2. Breakdown Attend"])}"><span class="m-label">2. Breakdown:</span> ${escapeHtml(r["2. Breakdown Attend"] || "No Issue")}</span>
+              <span class="milestone-chip ${getTrafficClass(r["AMC Collection"])}"><span class="m-label">3. AMC:</span> ${escapeHtml(r["AMC Collection"] || "Pending")} &bull; ${formatINR(amcAmt)}</span>
+              <span class="milestone-chip ${getTrafficClass(r["4. License Renewal"])}"><span class="m-label">4. License:</span> ${escapeHtml(r["4. License Renewal"] || "Valid")}</span>
+            </div>
+
+            ${r["Remarks / Action Taken"] ? `<div class="card-remarks">${escapeHtml(r["Remarks / Action Taken"])}</div>` : ""}
+
+            <div class="card-footer">
+              <span class="footer-date">AMC Exp: <strong>${escapeHtml(r["AMC Expiry Date"] || "—")}</strong> &bull; Lic Exp: <strong>${escapeHtml(r["License Expiry Date"] || "—")}</strong></span>
+              <button class="edit-btn" data-index="${index}">✏️ Edit / Update</button>
+            </div>
+          </article>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         8. MODAL FORM BUILDER (ADD / EDIT / DELETE)
+         ---------------------------------------------------------------------- */
+      function selectOptions(options, selected) {
+        return options
+          .map((opt) => `<option value="${escapeHtml(opt)}" ${opt === selected ? "selected" : ""}>${escapeHtml(opt)}</option>`)
+          .join("");
+      }
+
+      function openEntryModal(index = null) {
+        state.editingIndex = index;
+        state.confirmDelete = false;
+        const isEdit = index !== null;
+        const rec = isEdit ? state.data[state.activeTeam][index] : {};
+        const teamMeta = TEAMS[state.activeTeam];
+        const members = (state.data.members && state.data.members[state.activeTeam] && state.data.members[state.activeTeam].length)
+          ? state.data.members[state.activeTeam]
+          : teamMeta.defaultMembers;
+
+        const deleteBtn = document.getElementById("deleteEntryBtn");
+        deleteBtn.style.display = isEdit ? "inline-flex" : "none";
+        deleteBtn.textContent = "Delete";
+
+        document.getElementById("entryModalTitle").textContent = isEdit
+          ? `Update ${rec[teamMeta.idField] || ""} — ${teamMeta.title}`
+          : `Add New Entry — ${teamMeta.title}`;
+
+        const form = document.getElementById("entryForm");
+        let html = '<div class="form-grid">';
+
+        if (state.activeTeam === "installation") {
+          html += `
+            <div class="form-group">
+              <label class="form-label" for="f_id">Job / Lift ID *</label>
+              <input id="f_id" name="Job / Lift ID" class="form-control" required value="${escapeHtml(rec["Job / Lift ID"] || "")}" placeholder="e.g., BLT-INS-104" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_member">Assigned Member</label>
+              <select id="f_member" name="Assigned Member" class="form-control">${selectOptions(members, rec["Assigned Member"] || members[0])}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_client">Client / Site Name *</label>
+              <input id="f_client" name="Client / Site Name" class="form-control" required value="${escapeHtml(rec["Client / Site Name"] || "")}" placeholder="Building or Client Name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_location">Site Location</label>
+              <input id="f_location" name="Site Location" class="form-control" value="${escapeHtml(rec["Site Location"] || "")}" placeholder="Area / City" />
+            </div>
+
+            <div class="section-divider">7 Installation Milestones</div>
+
+            <div class="form-group">
+              <label class="form-label" for="f_orderConfirm">1. New Order Confirmation</label>
+              <select id="f_orderConfirm" name="1. New Order Confirmation" class="form-control">${selectOptions(["Pending", "Done", "Hold"], rec["1. New Order Confirmation"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_gad">2. Site Measurement &amp; GAD</label>
+              <select id="f_gad" name="2. Site Measurement & GAD" class="form-control">${selectOptions(["Pending", "In Progress", "Done"], rec["2. Site Measurement & GAD"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_workStart">3. Work Start Confirmation</label>
+              <select id="f_workStart" name="3. Work Start Confirmation" class="form-control">${selectOptions(["Pending", "Done", "Hold"], rec["3. Work Start Confirmation"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_scaffolding">4. Scaffolding</label>
+              <select id="f_scaffolding" name="4. Scaffolding" class="form-control">${selectOptions(["Pending", "In Progress", "Done", "N/A"], rec["4. Scaffolding"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_mechKit">5. Mechanical Kit Unloading</label>
+              <select id="f_mechKit" name="5. Mechanical Kit Unloading" class="form-control">${selectOptions(["Pending", "Scheduled", "Done"], rec["5. Mechanical Kit Unloading"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_electricity">6. Electricity Supply Check</label>
+              <select id="f_electricity" name="6. Electricity Supply Check" class="form-control">${selectOptions(["Pending", "3-Phase OK", "Single Phase OK", "Not Available"], rec["6. Electricity Supply Check"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_elecKit">7. Electrical Kit Unloading</label>
+              <select id="f_elecKit" name="7. Electrical Kit Unloading" class="form-control">${selectOptions(["Pending", "Scheduled", "Done"], rec["7. Electrical Kit Unloading"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_targetDate">Target Completion Date</label>
+              <input id="f_targetDate" name="Target Completion Date" type="date" class="form-control" value="${escapeHtml(rec["Target Completion Date"] || "")}" />
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="f_remarks">Remarks / Site Issues</label>
+              <textarea id="f_remarks" name="Remarks / Site Issues" class="form-control" placeholder="Any site blockers or notes...">${escapeHtml(rec["Remarks / Site Issues"] || "")}</textarea>
+            </div>
+          `;
+        } else if (state.activeTeam === "commissioning") {
+          html += `
+            <div class="form-group">
+              <label class="form-label" for="f_id">Job / Lift ID *</label>
+              <input id="f_id" name="Job / Lift ID" class="form-control" required value="${escapeHtml(rec["Job / Lift ID"] || "")}" placeholder="e.g., BLT-COM-204" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_member">Assigned Member</label>
+              <select id="f_member" name="Assigned Member" class="form-control">${selectOptions(members, rec["Assigned Member"] || members[0])}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_client">Client / Site Name *</label>
+              <input id="f_client" name="Client / Site Name" class="form-control" required value="${escapeHtml(rec["Client / Site Name"] || "")}" placeholder="Building or Client Name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_location">Site Location</label>
+              <input id="f_location" name="Site Location" class="form-control" value="${escapeHtml(rec["Site Location"] || "")}" placeholder="Area / City" />
+            </div>
+
+            <div class="section-divider">4 Commissioning Milestones</div>
+
+            <div class="form-group">
+              <label class="form-label" for="f_elecMat">1. Electrical Material Received</label>
+              <select id="f_elecMat" name="1. Electrical Material Received" class="form-control">${selectOptions(["Pending", "Partial", "Yes - Complete"], rec["1. Electrical Material Received"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_mechReq">2. Mechanical Kit Requirement (If Any)</label>
+              <select id="f_mechReq" name="2. Mechanical Kit Requirement (If Any)" class="form-control">${selectOptions(["Pending", "None Required", "Requested", "Received"], rec["2. Mechanical Kit Requirement (If Any)"] || "None Required")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_speedTest">3. Slow Speed / High Speed</label>
+              <select id="f_speedTest" name="3. Slow Speed / High Speed" class="form-control">${selectOptions(["Pending", "In Progress", "Slow Speed Done", "High Speed Done"], rec["3. Slow Speed / High Speed"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_handover">4. Hand Over</label>
+              <select id="f_handover" name="4. Hand Over" class="form-control">${selectOptions(["Pending", "Scheduled", "Handed Over"], rec["4. Hand Over"] || "Pending")}</select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="f_handoverDate">Handover Date</label>
+              <input id="f_handoverDate" name="Handover Date" type="date" class="form-control" value="${escapeHtml(rec["Handover Date"] || "")}" />
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="f_remarks">Remarks / Pending Punch Points</label>
+              <textarea id="f_remarks" name="Remarks / Pending Punch Points" class="form-control" placeholder="Testing notes or punch points...">${escapeHtml(rec["Remarks / Pending Punch Points"] || "")}</textarea>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="form-group">
+              <label class="form-label" for="f_id">Lift / AMC ID *</label>
+              <input id="f_id" name="Lift / AMC ID" class="form-control" required value="${escapeHtml(rec["Lift / AMC ID"] || "")}" placeholder="e.g., BLT-AMC-304" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_member">Assigned Technician</label>
+              <select id="f_member" name="Assigned Technician" class="form-control">${selectOptions(members, rec["Assigned Technician"] || members[0])}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_client">Client / Building Name *</label>
+              <input id="f_client" name="Client / Building Name" class="form-control" required value="${escapeHtml(rec["Client / Building Name"] || "")}" placeholder="Building or Society Name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_location">Location</label>
+              <input id="f_location" name="Location" class="form-control" value="${escapeHtml(rec["Location"] || "")}" placeholder="Area / City" />
+            </div>
+
+            <div class="section-divider">Service, Breakdown, AMC &amp; License</div>
+
+            <div class="form-group">
+              <label class="form-label" for="f_serviceStatus">1. Service Status</label>
+              <select id="f_serviceStatus" name="1. Service Status" class="form-control">${selectOptions(["Scheduled", "Completed", "Due", "Overdue"], rec["1. Service Status"] || "Scheduled")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_lastServiceDate">Last Service Date</label>
+              <input id="f_lastServiceDate" name="Last Service Date" type="date" class="form-control" value="${escapeHtml(rec["Last Service Date"] || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_breakdown">2. Breakdown Attend</label>
+              <select id="f_breakdown" name="2. Breakdown Attend" class="form-control">${selectOptions(["No Issue", "Open", "In Progress", "Resolved"], rec["2. Breakdown Attend"] || "No Issue")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_amcAmount">3. AMC Amount (INR)</label>
+              <input id="f_amcAmount" name="3. AMC Amount (INR)" type="number" min="0" step="100" class="form-control" value="${escapeHtml(rec["3. AMC Amount (INR)"] != null ? parseAmount(rec["3. AMC Amount (INR)"]) : "")}" placeholder="e.g., 45000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_amcCollection">AMC Collection</label>
+              <select id="f_amcCollection" name="AMC Collection" class="form-control">${selectOptions(["Pending", "Paid", "Partial", "Overdue", "N/A"], rec["AMC Collection"] || "Pending")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_amcExpiry">AMC Expiry Date</label>
+              <input id="f_amcExpiry" name="AMC Expiry Date" type="date" class="form-control" value="${escapeHtml(rec["AMC Expiry Date"] || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_licenseStatus">4. License Renewal</label>
+              <select id="f_licenseStatus" name="4. License Renewal" class="form-control">${selectOptions(["Valid", "Due Soon", "Applied", "Expired"], rec["4. License Renewal"] || "Valid")}</select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f_licenseExpiry">License Expiry Date</label>
+              <input id="f_licenseExpiry" name="License Expiry Date" type="date" class="form-control" value="${escapeHtml(rec["License Expiry Date"] || "")}" />
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="f_remarks">Remarks / Action Taken</label>
+              <textarea id="f_remarks" name="Remarks / Action Taken" class="form-control" placeholder="Service details, spare parts replaced...">${escapeHtml(rec["Remarks / Action Taken"] || "")}</textarea>
+            </div>
+          `;
+        }
+
+        html += "</div>";
+        form.innerHTML = html;
+        document.getElementById("entryModal").classList.add("open");
+      }
+
+      function closeEntryModal() {
+        document.getElementById("entryModal").classList.remove("open");
+        state.editingIndex = null;
+        state.confirmDelete = false;
+      }
+
+      /* ----------------------------------------------------------------------
+         9. GOOGLE SHEETS (Code.gs) SYNC LOGIC
+         ---------------------------------------------------------------------- */
+      async function syncFromGoogleDrive(silent = false) {
+        const url = state.scriptUrl && state.scriptUrl.trim();
+        if (!url) {
+          if (!silent) showToast("Running in Local Demo Mode. Open Sync Settings to connect.", "info");
+          return;
+        }
+
+        const syncBtn = document.getElementById("syncBtn");
+        syncBtn.classList.add("spinning");
+
+        try {
+          const response = await fetch(url, { method: "GET" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const payload = await response.json();
+          if (payload.ok === false) throw new Error(payload.error || "Sync failed");
+
+          if (Array.isArray(payload.installation)) state.data.installation = payload.installation;
+          if (Array.isArray(payload.commissioning)) state.data.commissioning = payload.commissioning;
+          if (Array.isArray(payload.service)) state.data.service = payload.service;
+          if (payload.members) state.data.members = payload.members;
+
+          saveLocalData();
+          renderAll();
+          if (!silent) showToast("Synced live data from Google Sheets!", "success");
+        } catch (err) {
+          console.error("Sync error:", err);
+          if (!silent) showToast("Sync failed. Showing cached local data.", "error");
+        } finally {
+          syncBtn.classList.remove("spinning");
+        }
+      }
+
+      async function pushRecordToGoogleDrive(teamKey, record) {
+        const url = state.scriptUrl && state.scriptUrl.trim();
+        if (!url) {
+          showToast("Saved locally (Local Demo Mode).", "success");
+          return;
+        }
+
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "upsert",
+              team: teamKey,
+              record: record
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          showToast("Saved & synced to Google Sheets!", "success");
+        } catch (err) {
+          console.error("Push error:", err);
+          showToast("Saved locally, but Google Sheets sync failed.", "error");
+        }
+      }
+
+      async function deleteRecordFromGoogleDrive(teamKey, recordId) {
+        const url = state.scriptUrl && state.scriptUrl.trim();
+        if (!url) {
+          showToast("Deleted locally (Local Demo Mode).", "info");
+          return;
+        }
+
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "delete",
+              team: teamKey,
+              id: recordId
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          showToast("Deleted & synced with Google Sheets!", "success");
+        } catch (err) {
+          console.error("Delete error:", err);
+          showToast("Deleted locally, but Google Sheets sync failed.", "error");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         10. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".desktop-tab, .mobile-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setActiveTeam(btn.dataset.team));
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderCards();
+      });
+
+      document.getElementById("addNewBtn").addEventListener("click", () => openEntryModal(null));
+      document.getElementById("closeEntryModal").addEventListener("click", closeEntryModal);
+      document.getElementById("cancelEntryBtn").addEventListener("click", closeEntryModal);
+
+      document.getElementById("entryModal").addEventListener("click", (e) => {
+        if (e.target.id === "entryModal") closeEntryModal();
+      });
+
+      document.getElementById("deleteEntryBtn").addEventListener("click", async () => {
+        if (state.editingIndex === null) return;
+        const btn = document.getElementById("deleteEntryBtn");
+        if (!state.confirmDelete) {
+          state.confirmDelete = true;
+          btn.textContent = "Confirm Delete?";
+          return;
+        }
+
+        const teamMeta = TEAMS[state.activeTeam];
+        const removed = state.data[state.activeTeam].splice(state.editingIndex, 1)[0];
+        const recordId = removed ? removed[teamMeta.idField] : "";
+        saveLocalData();
+        closeEntryModal();
+        renderAll();
+
+        if (recordId) {
+          await deleteRecordFromGoogleDrive(state.activeTeam, recordId);
+        }
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const record = {};
+        for (const [k, v] of formData.entries()) {
+          record[k] = k === "3. AMC Amount (INR)" ? (Number(v) || 0) : v.trim();
+        }
+
+        if (state.editingIndex !== null) {
+          state.data[state.activeTeam][state.editingIndex] = record;
+        } else {
+          state.data[state.activeTeam].unshift(record);
+        }
+
+        saveLocalData();
+        closeEntryModal();
+        renderAll();
+
+        await pushRecordToGoogleDrive(state.activeTeam, record);
+      });
+
+      // Copy Team Link
+      document.getElementById("copyTeamLinkBtn").addEventListener("click", () => {
+        let shareUrl = "";
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("team", state.activeTeam);
+          shareUrl = u.toString();
+        } catch (err) {
+          shareUrl = `?team=${state.activeTeam}`;
+        }
+
+        const temp = document.createElement("textarea");
+        temp.value = shareUrl;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          showToast(`Direct link for ${TEAMS[state.activeTeam].title} copied!`, "success");
+        } catch (err) {
+          showToast("Could not copy link automatically.", "error");
+        }
+        document.body.removeChild(temp);
+      });
+
+      // Theme Toggle
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      // Sync Button
+      document.getElementById("syncBtn").addEventListener("click", () => syncFromGoogleDrive(false));
+
+      // Google Drive Settings Modal
+      const driveModal = document.getElementById("driveModal");
+      document.getElementById("driveSettingsBtn").addEventListener("click", () => {
+        document.getElementById("scriptUrlInput").value = state.scriptUrl || "";
+        driveModal.classList.add("open");
+      });
+      document.getElementById("closeDriveModal").addEventListener("click", () => driveModal.classList.remove("open"));
+      driveModal.addEventListener("click", (e) => {
+        if (e.target.id === "driveModal") driveModal.classList.remove("open");
+      });
+
+      document.getElementById("saveDriveUrlBtn").addEventListener("click", () => {
+        const val = document.getElementById("scriptUrlInput").value.trim();
+        state.scriptUrl = val;
+        localStorage.setItem(STORAGE_KEY_URL, val);
+        updateSyncBadge();
+        driveModal.classList.remove("open");
+        if (val) syncFromGoogleDrive(false);
+        else showToast("Switched to Local Mode.", "info");
+      });
+
+      document.getElementById("clearDriveUrlBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY_URL);
+        state.scriptUrl = (DEFAULT_APPS_SCRIPT_URL || "").trim();
+        document.getElementById("scriptUrlInput").value = state.scriptUrl;
+        updateSyncBadge();
+        driveModal.classList.remove("open");
+        if (state.scriptUrl) syncFromGoogleDrive(false);
+        else showToast("Switched to Local Demo Mode.", "info");
+      });
+
+      // Boot Application
+      function init() {
+        initTheme();
+        updateSyncBadge();
+
+        // Check URL parameter ?team=installation|commissioning|service
+        let initialTeam = "installation";
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const t = (params.get("team") || "").toLowerCase();
+          if (TEAMS[t]) initialTeam = t;
+        } catch (e) { /* ignore */ }
+
+        setActiveTeam(initialTeam, false);
+
+        if (state.scriptUrl) {
+          syncFromGoogleDrive(true);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
